@@ -1,7 +1,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
-const MAX_PEOPLE = 4;
+const MAX_PEOPLE = 5;
 // index.html boleh ada di folder utama atau di folder public
 const page = () => [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')].find(f => fs.existsSync(f));
 
