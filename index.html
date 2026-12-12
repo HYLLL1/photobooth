@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Photobooth Bareng</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fdf6ee;--card:#fff;--ink:#2b2320;--mut:#7a6a60;--acc:#e4572e;--line:#eadccd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1816;--card:#2a2421;--ink:#f6ece4;--mut:#b3a398;--acc:#ff7a4d;--line:#40362f;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.7rem;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.stage{position:relative;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;max-width:560px;margin:12px auto 0}
+video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7rem;font-weight:800;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;background:#222}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ctr{justify-content:center}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700;font-size:1.05rem;padding:12px 22px}
+button:disabled{opacity:.5;cursor:default}
+button.sw{width:32px;height:32px;border-radius:50%;padding:0}button.on{box-shadow:0 0 0 3px var(--acc)}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+label{display:block;font-weight:600;font-size:.85rem;color:var(--mut);margin:12px 0 6px}
+.code{font-size:1.6rem;font-weight:800;letter-spacing:.2em;color:var(--acc)}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:.85rem;margin-left:6px}
+#out{text-align:center}#out canvas{max-width:100%;max-height:75vh;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.note{color:var(--mut);font-size:.85rem;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>📸 Photobooth Bareng</h1>
+<p class="sub">Foto bareng dari perangkat berbeda. Masuk ke room yang sama, lalu jepret serentak.</p>
+
+<section class="card" id="join">
+  <label style="margin-top:0" for="nm">Nama kamu</label>
+  <input id="nm" maxlength="16" placeholder="Misal: Dina" style="width:100%">
+  <div class="row"><button class="main" id="mk">Buat room baru</button></div>
+  <label for="cin">Atau masuk dengan kode dari temanmu</label>
+  <div class="row" style="margin-top:0">
+    <input id="cin" maxlength="8" placeholder="KODE" style="width:130px;text-transform:uppercase;letter-spacing:.15em">
+    <button id="jn">Gabung</button>
+  </div>
+</section>
+
+<div id="booth" hidden>
+  <section class="card">
+    <div class="row" style="margin-top:0;justify-content:space-between">
+      <div>Kode room <div class="code" id="rc"></div></div>
+      <div id="peers"></div>
+    </div>
+    <div class="row"><button id="share">🔗 Salin link undangan</button><span class="note" id="net"></span></div>
+    <div class="stage">
+      <video id="v" autoplay playsinline muted></video>
+      <div id="cd"></div><div id="flash"></div>
+      <div id="msg">Kamera tidak bisa dipakai. Izinkan akses kamera di browser lalu muat ulang halaman. Kamera hanya jalan lewat HTTPS atau localhost.</div>
+    </div>
+    <div class="row ctr"><button class="main" id="go">▶ Mulai untuk semua</button></div>
+    <p class="note" style="text-align:center">Siapa saja boleh menekan Mulai. Hitung mundur 3 detik berjalan di semua perangkat, 4 kali.</p>
+  </section>
+
+  <section class="card" id="out" hidden>
+    <canvas id="res"></canvas>
+    <div class="row ctr" id="cols"></div>
+    <div class="row ctr"><input id="cap" maxlength="28" value="Photobooth Bareng" aria-label="Tulisan di bawah"></div>
+    <div class="row ctr"><button class="main" id="dl">⬇ Unduh PNG</button></div>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), v=$('v');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
+const frames=[['#ffffff','#2b2320'],['#111111','#ffffff'],['#ffd1dc','#7a2e48'],['#cfe8ff','#1d3b5c'],['#d9f2c9','#2d4a1f'],['#ffe9a8','#5a4300']];
+let ws,me='',code='',name='',live=false,busy=false,fi=0,full=false;
+const shots=new Map(),cache=new Map();
+
+const q=new URLSearchParams(location.search).get('room');
+if(q)$('cin').value=q.toUpperCase();
+
+frames.forEach((f,i)=>{const b=document.createElement('button');b.className='sw'+(i?'':' on');b.style.background=f[0];b.setAttribute('aria-label','Bingkai '+(i+1));
+  b.onclick=()=>{fi=i;[...$('cols').children].forEach(c=>c.classList.remove('on'));b.classList.add('on');draw()};$('cols').appendChild(b)});
+$('cap').oninput=()=>draw();
+$('mk').onclick=()=>enter(rnd());
+$('jn').onclick=()=>{const c=$('cin').value.trim().toUpperCase();if(c)enter(c)};
+$('share').onclick=async()=>{
+  try{await navigator.clipboard.writeText(location.href);$('net').textContent='Link disalin. Kirim ke temanmu.'}
+  catch(e){prompt('Salin link ini:',location.href)}
+};
+
+function enter(c){
+  code=c;name=$('nm').value.trim()||'Tamu';
+  $('join').hidden=true;$('booth').hidden=false;$('rc').textContent=c;
+  history.replaceState(null,'','?room='+c);
+  startCam();connect();
+}
+async function startCam(){
+  try{
+    v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
+    live=true;$('msg').style.display='none';
+  }catch(e){live=false;$('msg').style.display='flex'}
+}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{$('net').textContent='Terhubung.';ws.send(JSON.stringify({t:'join',room:code,name}))};
+  ws.onclose=()=>{if(full)return;$('net').textContent='Koneksi terputus, mencoba lagi...';setTimeout(connect,2000)};
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.t==='joined'){me=m.id;shots.clear();m.shots.forEach(s=>shots.set(s.who+'-'+s.k,s));draw()}
+    else if(m.t==='roster')peersUI(m.peers);
+    else if(m.t==='go')run(m.sid);
+    else if(m.t==='shot'){shots.set(m.who+'-'+m.k,m);draw()}
+    else if(m.t==='full'){full=true;$('net').textContent='Room penuh (maksimal 4 orang).'}
+  };
+}
+function peersUI(ps){
+  const box=$('peers');box.textContent='';
+  ps.forEach(p=>{const s=document.createElement('span');s.className='chip';s.textContent=p.name+(p.id===me?' (kamu)':'');box.appendChild(s)});
+}
+$('go').onclick=()=>{
+  if(busy)return;
+  if(!live){$('msg').style.display='flex';return}
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'go'}));
+};
+function snap(){
+  const W=360,H=270,c=document.createElement('canvas');c.width=W;c.height=H;
+  const sw=v.videoWidth,sh=v.videoHeight;if(!sw)return null;
+  let w=sw,h=sw*H/W;if(h>sh){h=sh;w=sh*W/H}
+  const x=c.getContext('2d');x.translate(W,0);x.scale(-1,1);
+  x.drawImage(v,(sw-w)/2,(sh-h)/2,w,h,0,0,W,H);
+  return c.toDataURL('image/jpeg',.65);
+}
+async function run(sid){
+  if(busy||!live)return;
+  busy=true;$('go').disabled=true;shots.clear();
+  for(let k=0;k<4;k++){
+    for(let n=3;n>0;n--){$('cd').textContent=n;await wait(1000)}
+    $('cd').textContent='';
+    const f=$('flash');f.style.transition='none';f.style.opacity=1;
+    const img=snap();
+    requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0});
+    if(img){
+      shots.set(me+'-'+k,{k,who:me,name,img});draw();
+      if(ws.readyState===1)ws.send(JSON.stringify({t:'shot',sid,k,img}));
+    }
+    await wait(900);
+  }
+  busy=false;$('go').disabled=false;
+}
+function getImg(key,src){
+  const id=key+src.length;
+  if(!cache.has(id))cache.set(id,new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}));
+  return cache.get(id);
+}
+let tok=0;
+async function draw(){
+  const my=++tok,ds=[...shots.values()].filter(d=>d&&typeof d.img==='string'&&d.k>=0&&d.k<4);
+  if(!ds.length){$('out').hidden=true;return}
+  const whos=[...new Map(ds.map(d=>[d.who,String(d.name||'')])).entries()].sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0])).slice(0,4).map(w=>w[0]);
+  const imgs=await Promise.all(ds.map(d=>getImg(d.who+'-'+d.k,d.img)));
+  if(my!==tok)return;
+  const TW=360,TH=270,pad=28,gap=16,foot=96,cols=whos.length,[bg,ink]=frames[fi];
+  const W=pad*2+cols*TW+(cols-1)*gap,H=pad+4*TH+3*gap+foot;
+  const c=$('res');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  ds.forEach((d,i)=>{const ci=whos.indexOf(d.who);if(ci>=0&&imgs[i])x.drawImage(imgs[i],pad+ci*(TW+gap),pad+d.k*(TH+gap),TW,TH)});
+  x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';
+  x.font='700 34px system-ui,sans-serif';
+  x.fillText($('cap').value||'Photobooth Bareng',W/2,H-foot/2-6);
+  x.globalAlpha=.7;x.font='22px system-ui,sans-serif';
+  x.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W/2,H-foot/2+28);
+  x.globalAlpha=1;$('out').hidden=false;
+}
+$('dl').onclick=()=>{const a=document.createElement('a');a.download='photobooth-bareng.png';a.href=$('res').toDataURL('image/png');a.click()};
+</script>
+</body>
+</html>
