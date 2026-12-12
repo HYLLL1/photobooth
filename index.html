@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Photobooth Bareng</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0f12;--pn:#3a161a;--ink:#f6e9d8;--mut:#c4a79a;--acc:#ff6b4a;--ln:#5a2a2e;--sf:'DM Sans',system-ui,sans-serif;--sr:'Fraunces',Georgia,serif;--mo:'Space Mono',ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#4a1a1f,var(--bg));color:var(--ink);font-family:var(--sf);line-height:1.45;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh}
+main{max-width:1180px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{font-family:var(--sr);font-size:1.9rem;font-weight:600;letter-spacing:-.02em}.brand em{color:var(--acc);font-weight:500}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:var(--mo);font-size:.72rem}
+.pill{border:1px solid var(--ln);border-radius:99px;padding:6px 12px;background:var(--pn)}
+.lb{font-family:var(--mo);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:14px 0 8px;display:block}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:22px;padding:16px}
+.grid3{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:1000px){.grid3{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.95fr);align-items:start}}
+h2{font-family:var(--sr);font-style:italic;font-weight:500;font-size:1.35rem;margin:0 0 4px}
+p.s{color:var(--mut);margin:0 0 10px;font-size:.92rem}
+.stage{position:relative;aspect-ratio:4/3;background:#000;border-radius:16px;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover}
+#cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--sr);font-size:8rem;font-weight:600;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none}
+#pose{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--mo);font-size:.85rem;color:#fff;text-shadow:0 2px 8px #000}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;background:#222;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,.chip{font:500 .9rem var(--sf);border:1px solid var(--ln);background:transparent;color:var(--ink);padding:8px 14px;border-radius:99px;cursor:pointer}
+button.on{background:var(--ink);color:#2a0f12;border-color:var(--ink)}
+button.main{background:var(--acc);border-color:var(--acc);color:#2a0f12;font-weight:700;font-size:1rem;padding:12px 22px}
+button:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:99px;padding:3px;gap:2px}.seg button{border:0;padding:6px 14px}
+input[type=text]{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:#2a0f12;color:var(--ink);min-width:0}
+.code{font-family:var(--mo);font-size:1.5rem;font-weight:700;letter-spacing:.22em;color:var(--acc)}
+.who{font-family:var(--mo);font-size:.72rem;padding:4px 10px;border:1px solid var(--ln);border-radius:99px;margin-left:4px}
+#res{width:100%;border-radius:10px;background:#0003;cursor:pointer;display:block}
+.stepper{display:flex;gap:6px;margin-bottom:12px}
+.dot{flex:1;text-align:center;font-family:var(--mo);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding-top:8px;border-top:3px solid var(--ln)}
+.dot.on{color:var(--ink);border-color:var(--acc)}
+.card{display:block;width:100%;text-align:left;border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.card b{font-family:var(--sr);font-size:1.05rem;font-weight:600;display:block}.card span{font-size:.8rem;opacity:.75}
+.sw{display:inline-flex;align-items:center;gap:6px}.sw i{width:14px;height:14px;border-radius:50%;border:1px solid #fff6}
+details{font-family:var(--mo);font-size:.72rem}details p{position:absolute;max-width:260px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px;margin:6px 0 0;right:14px;z-index:5;font-family:var(--sf);font-size:.85rem}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.note{font-size:.8rem;color:var(--mut);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="brand">Photobooth <em>bareng</em></div>
+  <div class="tools"><span class="pill" id="on">0 online</span><button id="snd" class="pill" style="padding:6px 12px">Suara: On</button>
+  <details><summary class="pill">Tips &amp; privasi</summary><p>Foto hanya dikirim ke orang yang ada di room-mu dan disimpan sementara di memori server. Setelah room kosong beberapa menit, semuanya terhapus. Unduh hasilnya sebelum keluar.</p></details></div>
+</header>
+
+<section class="panel" id="join" style="max-width:520px;margin:30px auto">
+  <h2>Kumpul, gaya, jepret.</h2>
+  <p class="s">Satu kode, banyak kamera. Ajak teman dari mana saja.</p>
+  <span class="lb" style="margin-top:6px">Namamu</span>
+  <input type="text" id="nm" maxlength="16" placeholder="misal: Dina" style="width:100%">
+  <div class="row"><button class="main" id="mk">Buat room baru</button></div>
+  <span class="lb">Punya kode dari teman?</span>
+  <div class="row" style="margin-top:0"><input type="text" id="cin" maxlength="8" placeholder="KODE" style="width:130px;text-transform:uppercase;letter-spacing:.15em"><button id="jn">Gabung</button></div>
+</section>
+
+<div class="grid3" id="booth" hidden>
+  <section class="panel">
+    <div class="row" style="margin:0 0 10px;justify-content:space-between"><div><span class="lb" style="margin:0">Kode room</span><div class="code" id="rc"></div></div><div id="peers"></div></div>
+    <div class="seg"><button id="tcam" class="on">Kamera</button><button id="tup">Unggah</button></div>
+    <div class="stage" style="margin-top:10px"><video id="v" autoplay playsinline muted></video><div id="cd"></div><div id="pose"></div><div id="flash"></div>
+      <div id="msg">Kamera tidak bisa dipakai. Izinkan akses kamera lalu muat ulang. Kamera hanya jalan lewat HTTPS atau localhost.</div></div>
+    <div id="upbox" hidden><span class="lb">Pilih foto dari galeri (urut sesuai jepretan)</span><input type="file" id="file" accept="image/*" multiple></div>
+    <span class="lb">Timer</span>
+    <div class="row" style="margin-top:0"><div class="seg" id="tm"><button data-v="3" class="on">3d</button><button data-v="5">5d</button><button data-v="10">10d</button></div><button id="flip">Balik kamera</button><button id="mir" class="on">Mirror: On</button></div>
+    <div class="row"><button class="main" id="go">Mulai untuk semua</button><button id="clr">Bersihkan</button><button id="share">Salin link</button></div>
+    <p class="note" id="net"></p>
+  </section>
+
+  <section class="panel">
+    <span class="lb" style="margin-top:0">Pratinjau cetak langsung</span>
+    <canvas id="res"></canvas>
+    <p class="note" id="hint">Ketuk satu slot foto untuk mengulang jepretanmu.</p>
+  </section>
+
+  <section class="panel">
+    <div class="stepper"><div class="dot on">1 Template</div><div class="dot">2 Look</div><div class="dot">3 Latar</div><div class="dot">4 Simpan</div></div>
+    <div class="stp"><h2>Pilih strip-mu</h2><p class="s">Bentuk cetakan dan jumlah foto.</p>
+      <div class="seg" id="nn"><button data-v="3">3 foto</button><button data-v="4" class="on">4 foto</button></div><span class="lb">Template</span><div id="tpls"></div></div>
+    <div class="stp" hidden><h2>Atur tampilannya</h2><p class="s">Warna kertas dan filter film.</p>
+      <span class="lb" style="margin-top:0">Tone kertas</span><div class="row" id="pals" style="margin-top:0"></div>
+      <span class="lb">Filter film</span><div class="row" id="flts" style="margin-top:0"></div></div>
+    <div class="stp" hidden><h2>Motif latar</h2><p class="s">Hiasan di pinggir kertas.</p><div class="row" id="bds" style="margin-top:0"></div></div>
+    <div class="stp" hidden><h2>Beres, simpan!</h2><p class="s">Tulis judul lalu unduh hasilnya.</p>
+      <input type="text" id="cap" maxlength="28" value="Photobooth Bareng" style="width:100%">
+      <div class="row"><button id="dt" class="on">Tanggal: On</button></div>
+      <div class="row"><button class="main" id="dl">Unduh PNG</button></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:16px"><button id="bk" disabled>← Kembali</button><button id="nx" class="main" style="font-size:.9rem;padding:9px 16px">Lanjut →</button></div>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)],v=$('v');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
+const PAL={cobalt:['Cobalt Wave','#2447c9','#ffffff','#cfe0ff'],cherry:['Cherry Wave','#b3122f','#ffe9ec','#ff9fb0'],maroon:['Maroon Wave','#4a1318','#f6e9d8','#c9707a'],cream:['Krim Hangat','#f6ecd9','#3a1f1a','#d9a441'],mint:['Mint Segar','#cfeedd','#1f4a38','#5fbf8f']};
+const TPL={classic:['Classic Bar','Margin tipis, judul di bawah',{pad:28,gap:14,top:28,foot:104}],polaroid:['Polaroid','Bingkai putih, ruang tulis lega',{pad:38,gap:22,top:38,foot:190}],film:['Film Roll','Gelap dengan lubang film',{pad:64,gap:22,top:50,foot:110}],poster:['Poster','Judul besar di atas',{pad:28,gap:14,top:150,foot:64}]};
+const FLT=[['none','Natural'],['bw','B&W'],['warm','Hangat'],['flash','Flash'],['sepia','Sepia'],['cool','Dingin']];
+const BD=[['none','Polos'],['dots','Titik'],['check','Kotak'],['stripe','Garis']];
+const POSES=['Pose bebas ✨','Peace ✌️','Pura-pura kaget 😲','Saling peluk 🤗'];
+const TW=360,TH=270;
+let ws,me='',sid='',code='',name='',live=false,busy=false,full=false,N=4,T=3,tpl='classic',pal='cobalt',flt='none',bd='none',mir=true,face='user',mode='cam',showDate=true,snd=true,step=0,lay={top:0,gap:0};
+const shots=new Map(),cache=new Map(),ups=[];
+const q=new URLSearchParams(location.search).get('room');if(q)$('cin').value=q.toUpperCase();
+
+let ac;function beep(f,d){if(!snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function chips(id,items,get,set,fmt){const b=$(id);b.textContent='';items.forEach(([k,l,c])=>{const e=document.createElement('button');if(fmt){const s=document.createElement('span');s.className='sw';const i=document.createElement('i');i.style.background=c;s.append(i,l);e.append(s)}else e.textContent=l;e.onclick=()=>{set(k);paint()};e.dataset.k=k;b.appendChild(e)});}
+function paint(){[['pals',pal],['flts',flt],['bds',bd]].forEach(([id,val])=>[...$(id).children].forEach(e=>e.classList.toggle('on',e.dataset.k===val)));[...$('tpls').children].forEach(e=>e.classList.toggle('on',e.dataset.k===tpl));draw()}
+chips('pals',Object.entries(PAL).map(([k,p])=>[k,p[0],p[1]]),0,k=>pal=k,1);chips('flts',FLT,0,k=>flt=k);chips('bds',BD,0,k=>bd=k);
+Object.entries(TPL).forEach(([k,t])=>{const b=document.createElement('button');b.className='card';b.dataset.k=k;b.innerHTML='<b></b><span></span>';b.firstChild.textContent=t[0];b.lastChild.textContent=t[1];b.onclick=()=>{tpl=k;paint()};$('tpls').appendChild(b)});
+function seg(id,fn){[...$(id).children].forEach(b=>b.onclick=()=>{[...$(id).children].forEach(c=>c.classList.remove('on'));b.classList.add('on');fn(b.dataset.v)})}
+seg('nn',x=>{if(!busy){N=+x;draw()}});seg('tm',x=>T=+x);
+const NAMES=['Template','Look','Latar','Simpan'];
+function goStep(i){step=Math.max(0,Math.min(3,i));$$('.stp').forEach((s,j)=>s.hidden=j!==step);$$('.dot').forEach((d,j)=>d.classList.toggle('on',j<=step));$('bk').disabled=!step;$('nx').hidden=step===3;$('nx').textContent='Lanjut: '+(NAMES[step+1]||'')+' →'}
+$('nx').onclick=()=>goStep(step+1);$('bk').onclick=()=>goStep(step-1);goStep(0);
+$('cap').oninput=()=>draw();
+$('dt').onclick=()=>{showDate=!showDate;$('dt').classList.toggle('on',showDate);$('dt').textContent='Tanggal: '+(showDate?'On':'Off');draw()};
+$('snd').onclick=()=>{snd=!snd;$('snd').textContent='Suara: '+(snd?'On':'Off')};
+$('mir').onclick=()=>{mir=!mir;$('mir').classList.toggle('on',mir);$('mir').textContent='Mirror: '+(mir?'On':'Off');v.style.transform=mir?'scaleX(-1)':'none'};
+$('flip').onclick=()=>{face=face==='user'?'environment':'user';if(mir!==(face==='user'))$('mir').click();startCam()};
+function setMode(m){mode=m;$('tcam').classList.toggle('on',m==='cam');$('tup').classList.toggle('on',m==='up');$('upbox').hidden=m!=='up';$('msg').style.display=m==='cam'&&!live?'flex':'none'}
+$('tcam').onclick=()=>setMode('cam');$('tup').onclick=()=>setMode('up');
+$('file').onchange=async e=>{ups.length=0;for(const f of [...e.target.files].slice(0,4)){const i=new Image();i.src=URL.createObjectURL(f);try{await i.decode();ups.push(i)}catch(x){}}$('net').textContent=ups.length+' foto siap dipakai saat Mulai.'};
+$('clr').onclick=()=>{if(!busy){shots.clear();draw()}};
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('net').textContent='Link disalin. Kirim ke temanmu.'}catch(e){prompt('Salin link ini:',location.href)}};
+$('mk').onclick=()=>enter(rnd());$('jn').onclick=()=>{const c=$('cin').value.trim().toUpperCase();if(c)enter(c)};
+
+function enter(c){code=c;name=$('nm').value.trim()||'Tamu';$('join').hidden=true;$('booth').hidden=false;$('rc').textContent=c;history.replaceState(null,'','?room='+c);startCam();connect();draw()}
+async function startCam(){
+  if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
+  try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:960},height:{ideal:720}},audio:false});live=true;$('msg').style.display='none'}
+  catch(e){live=false;$('msg').style.display=mode==='cam'?'flex':'none'}
+  v.style.transform=mir?'scaleX(-1)':'none';
+}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>{$('net').textContent='Terhubung.';ws.send(JSON.stringify({t:'join',room:code,name}))};
+  ws.onclose=()=>{if(full)return;$('net').textContent='Koneksi terputus, mencoba lagi...';setTimeout(connect,2000)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='joined'){me=m.id;sid=m.sid||'';if(m.sid){N=m.n;T=m.tm}shots.clear();m.shots.forEach(s=>shots.set(s.who+'-'+s.k,s));syncUI();draw()}
+    else if(m.t==='roster')peersUI(m.peers);
+    else if(m.t==='go')run(m);
+    else if(m.t==='shot'){shots.set(m.who+'-'+m.k,m);draw()}
+    else if(m.t==='full'){full=true;$('net').textContent='Room penuh (maksimal 4 orang).'}};
+}
+function syncUI(){[...$('nn').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===N));[...$('tm').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===T))}
+function peersUI(ps){const box=$('peers');box.textContent='';$('on').textContent=ps.length+' online';ps.forEach(p=>{const s=document.createElement('span');s.className='who';s.textContent=p.name+(p.id===me?' (kamu)':'');box.appendChild(s)})}
+const ready=()=>mode==='up'?ups.length>0:live;
+$('go').onclick=()=>{if(busy)return;if(!ready()){if(mode==='cam')$('msg').style.display='flex';else $('net').textContent='Pilih foto dulu.';return}
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'go',n:N,t_:T}))};
+
+function snap(k){
+  const W=TW,H=TH,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  let src,sw,sh,m=false;
+  if(mode==='up'&&ups.length){src=ups[k%ups.length];sw=src.naturalWidth;sh=src.naturalHeight}else{src=v;sw=v.videoWidth;sh=v.videoHeight;m=mir}
+  if(!sw)return null;
+  let w=sw,h=sw*H/W;if(h>sh){h=sh;w=sh*W/H}
+  if(m){x.translate(W,0);x.scale(-1,1)}
+  x.drawImage(src,(sw-w)/2,(sh-h)/2,w,h,0,0,W,H);
+  return c.toDataURL('image/jpeg',.65);
+}
+async function shoot(k,s,t){
+  $('pose').textContent=POSES[k%POSES.length];
+  for(let n=t;n>0;n--){$('cd').textContent=n;beep(520,.08);await wait(1000)}
+  $('cd').textContent='';$('pose').textContent='';beep(900,.18);
+  const f=$('flash');f.style.transition='none';f.style.opacity=1;
+  const img=snap(k);
+  requestAnimationFrame(()=>{f.style.transition='opacity .35s';f.style.opacity=0});
+  if(img){shots.set(me+'-'+k,{k,who:me,name,img});draw();if(ws.readyState===1)ws.send(JSON.stringify({t:'shot',sid:s,k,img}))}
+}
+async function run(m){
+  if(busy||!ready())return;
+  busy=true;$('go').disabled=true;sid=m.sid;N=m.n;T=m.tm;shots.clear();syncUI();draw();
+  for(let k=0;k<N;k++){await shoot(k,sid,T);await wait(900)}
+  busy=false;$('go').disabled=false;
+}
+$('res').onclick=async e=>{
+  if(busy||!sid||!ready())return;
+  const r=e.target.getBoundingClientRect(),y=(e.clientY-r.top)*(e.target.height/r.height)-lay.top,st=TH+lay.gap,k=Math.floor(y/st);
+  if(y<0||k<0||k>=N||y-k*st>TH)return;
+  busy=true;$('go').disabled=true;await shoot(k,sid,T);busy=false;$('go').disabled=false;
+};
+
+function applyF(c,f){
+  if(f==='none')return;const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let r=p[i],g=p[i+1],b=p[i+2],y=.3*r+.59*g+.11*b;
+    if(f==='bw'){r=g=b=y}else if(f==='sepia'){r=y*1.07+14;g=y*.95+6;b=y*.78}
+    else if(f==='warm'){r=r*1.1+8;b=b*.88}else if(f==='cool'){r=r*.9;b=b*1.12+6}
+    else if(f==='flash'){r=(r-128)*1.18+150;g=(g-128)*1.18+148;b=(b-128)*1.18+145}
+    p[i]=r;p[i+1]=g;p[i+2]=b}
+  x.putImageData(d,0,0);
+}
+function tile(d){
+  const key=d.who+'-'+d.k+'-'+d.img.length+flt;
+  if(!cache.has(key))cache.set(key,new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;c.getContext('2d').drawImage(i,0,0,TW,TH);applyF(c,flt);res(c)};i.onerror=()=>res(null);i.src=d.img}));
+  return cache.get(key);
+}
+function pattern(x,W,H,acc,kind){
+  x.save();x.globalAlpha=.25;x.fillStyle=x.strokeStyle=acc;x.lineWidth=6;
+  if(kind==='dots')for(let i=14;i<W;i+=40)for(let j=14;j<H;j+=40){x.beginPath();x.arc(i,j,5,0,7);x.fill()}
+  else if(kind==='check'){for(let i=0;i<W;i+=40)for(let j=0;j<H;j+=40)if((i+j)/40%2===0)x.fillRect(i,j,40,40)}
+  else if(kind==='stripe')for(let i=-H;i<W;i+=36){x.beginPath();x.moveTo(i,H);x.lineTo(i+H,0);x.stroke()}
+  x.restore();
+}
+let tok=0;
+async function draw(){
+  const my=++tok,ds=[...shots.values()].filter(d=>d&&typeof d.img==='string'&&d.k>=0&&d.k<N);
+  let whos=[...new Map(ds.map(d=>[d.who,String(d.name||'')])).entries()].sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0])).slice(0,4).map(w=>w[0]);
+  if(!whos.length)whos=[me||'-'];
+  const tiles=await Promise.all(ds.map(tile));if(my!==tok)return;
+  const {pad,gap,top,foot}=TPL[tpl][2],cols=whos.length;
+  let [,bg,ink,acc]=PAL[pal];if(tpl==='film'){bg='#141414';ink='#f1e6d0';acc='#f1e6d0'}
+  const W=pad*2+cols*TW+(cols-1)*gap,H=top+N*TH+(N-1)*gap+foot;
+  lay={top,gap};const c=$('res');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle=bg;x.fillRect(0,0,W,H);pattern(x,W,H,acc,bd);
+  if(tpl==='film'){x.fillStyle='#f1e6d0';for(let j=14;j<H;j+=38){[14,W-34].forEach(i=>{x.beginPath();x.roundRect(i,j,20,20,4);x.fill()})}}
+  for(let k=0;k<N;k++)for(let ci=0;ci<cols;ci++){
+    const px=pad+ci*(TW+gap),py=top+k*(TH+gap);
+    if(tpl==='polaroid'){x.fillStyle='#fff';x.shadowColor='#0004';x.shadowBlur=14;x.fillRect(px-10,py-10,TW+20,TH+20);x.shadowBlur=0}
+    x.fillStyle='#0003';x.fillRect(px,py,TW,TH);
+    x.strokeStyle=ink;x.globalAlpha=.4;x.setLineDash([8,8]);x.strokeRect(px+.5,py+.5,TW-1,TH-1);x.setLineDash([]);
+    x.fillStyle=ink;x.font='700 40px "Space Mono",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(k+1,px+TW/2,py+TH/2);x.globalAlpha=1;
+  }
+  ds.forEach((d,i)=>{const ci=whos.indexOf(d.who);if(ci>=0&&tiles[i])x.drawImage(tiles[i],pad+ci*(TW+gap),top+d.k*(TH+gap),TW,TH)});
+  x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';
+  const cap=$('cap').value||'Photobooth Bareng',dt=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  if(tpl==='poster'){x.font='italic 600 64px Fraunces,Georgia,serif';x.fillText(cap,W/2,top/2-10);if(showDate){x.globalAlpha=.7;x.font='24px "Space Mono",monospace';x.fillText(dt,W/2,top/2+46);x.globalAlpha=1}}
+  else{const cy=H-foot/2,sz=tpl==='polaroid'?52:40;x.font=(tpl==='classic'?'600 ':'italic 500 ')+sz+'px Fraunces,Georgia,serif';x.fillText(cap,W/2,showDate?cy-14:cy);
+    if(showDate){x.globalAlpha=.7;x.font='22px "Space Mono",monospace';x.fillText(dt,W/2,cy+(sz>44?34:30));x.globalAlpha=1}}
+  $('hint').hidden=!sid;
+}
+$('dl').onclick=()=>{const a=document.createElement('a');a.download='photobooth-bareng.png';a.href=$('res').toDataURL('image/png');a.click()};
+paint();
+</script>
+</body>
+</html>
