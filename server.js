@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
 });
 
 const rooms = new Map();
-const wss = new WebSocketServer({ server, maxPayload: 300 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 350 * 1024 });
 const send = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const bcast = (r, o, except) => { for (const c of r.clients) if (c !== except) send(c, o); };
 const roster = r => [...r.clients].map(c => ({ id: c.id, name: c.name }));
@@ -51,7 +51,7 @@ wss.on('connection', ws => {
       const o = { t: 'go', sid: r.sid, n, tm: t }; bcast(r, o); send(ws, o);
     } else if (m.t === 'shot') {
       if (m.sid !== r.sid || !Number.isInteger(m.k) || m.k < 0 || m.k >= r.n) return;
-      if (typeof m.img !== 'string' || !m.img.startsWith('data:image/jpeg;base64,') || m.img.length > 250000) return;
+      if (typeof m.img !== 'string' || !m.img.startsWith('data:image/jpeg;base64,') || m.img.length > 280000) return;
       r.shots = r.shots.filter(s => !(s.who === ws.id && s.k === m.k));
       const s = { k: m.k, who: ws.id, name: ws.name, img: m.img };
       r.shots.push(s); bcast(r, { t: 'shot', ...s }, ws);
